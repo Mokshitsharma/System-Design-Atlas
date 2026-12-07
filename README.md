@@ -9,6 +9,17 @@
 
 </div>
 
+## Problem statement
+
+Beginners preparing for system design interviews meet dense diagrams and jargon. Most material is written for
+senior engineers, and few examples use Indian apps like IRCTC, Ola or Rapido that students actually use.
+
+## Solution
+
+A free static site with step-by-step tutorials on how well-known apps could be designed. Each one starts with a
+simple story and uses an interactive diagram where you can send a request and watch it move, switch to a
+failure view, and try capacity numbers yourself.
+
 ## ✨ Highlights
 
 - Interactive workflow diagrams: watch a request travel through the system
@@ -73,6 +84,18 @@ Write a typed content file in `src/content/tutorials/`, register it in `src/cont
 
 Design, architecture decisions, content model, testing and deployment notes are in [`docs/`](docs/).
 
+## Results
+
+- Six full tutorials (Rapido, Ola, Uber, Ticketmaster, IRCTC, Netflix) plus 121 platforms, 25 patterns,
+  15 fundamentals and a glossary.
+- Content is validated with Zod at build time and tested with Vitest and Playwright.
+
+## Limitations and future work
+
+- Designs are proposals from public information, not the companies' real internal systems.
+- More full tutorials (Zomato, PhonePe, WhatsApp) are planned.
+
+
 ## License
 
 All rights reserved unless a license file is added.
@@ -80,3 +103,5 @@ All rights reserved unless a license file is added.
 ---
 
 <div align="center"><sub>Built by <a href="https://github.com/Mokshitsharma">Mokshit Sharma</a> · <a href="https://mokshitsharma27.vercel.app/">Portfolio</a> · <a href="https://www.linkedin.com/in/mokshit-sharma-75b5ab305">LinkedIn</a></sub></div>
+
+<!-- 8-layer -->
