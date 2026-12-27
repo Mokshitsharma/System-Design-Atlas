@@ -9,6 +9,13 @@
 
 </div>
 
+<!-- headline -->
+- **6** full interactive tutorials, **121** platforms, **25** architecture patterns
+- Every claim labelled Public, Inferred or Assumption
+
+[**Live site**](https://sdatlas.vercel.app) · [**Research notes**](docs/RESEARCH_NOTES.md)
+<!-- /headline -->
+
 ## Problem statement
 
 Beginners preparing for system design interviews meet dense diagrams and jargon. Most material is written for
@@ -89,12 +96,6 @@ Design, architecture decisions, content model, testing and deployment notes are 
 - Six full tutorials (Rapido, Ola, Uber, Ticketmaster, IRCTC, Netflix) plus 121 platforms, 25 patterns,
   15 fundamentals and a glossary.
 - Content is validated with Zod at build time and tested with Vitest and Playwright.
-
-## Limitations and future work
-
-- Designs are proposals from public information, not the companies' real internal systems.
-- More full tutorials (Zomato, PhonePe, WhatsApp) are planned.
-
 
 ## License
 
