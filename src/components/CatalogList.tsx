@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Category, Platform } from "@/lib/schema";
 
-type Row = Platform & { tutorialTitle?: string };
+type Row = Platform & { tutorialTitle?: string; features: { slug: string; title: string }[] };
 
 /** All platforms grouped by category. Search and category filter live in the URL. */
 export function CatalogList({ rows, categories }: { rows: Row[]; categories: Category[] }) {
@@ -24,7 +24,7 @@ export function CatalogList({ rows, categories }: { rows: Row[]; categories: Cat
 
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = (r: Row) => {
-    const hay = [r.name, r.signature, r.tutorialTitle ?? "", ...r.tags].join(" ").toLowerCase();
+    const hay = [r.name, r.signature, r.tutorialTitle ?? "", ...r.features.map((f) => f.title), ...r.tags].join(" ").toLowerCase();
     return terms.every((t) => hay.includes(t));
   };
   const shown = rows.filter((r) => (!cat || r.category === cat) && (!onlyReady || r.tutorialTitle) && matches(r));
@@ -72,6 +72,7 @@ export function CatalogList({ rows, categories }: { rows: Row[]; categories: Cat
                     <Link href={`/system-design/${r.slug}`} className="font-semibold">{r.name}</Link>
                     <span className="small text-ink-3">{r.signature}</span>
                     <span className="tiny">{r.tutorialTitle ? <Link href={`/system-design/${r.slug}`} className="font-semibold">Read the tutorial</Link> : <Link href={`/system-design/${r.slug}`} className="text-ink-2 no-underline hover:underline">Not written yet</Link>}</span>
+                    {r.features.map((f) => <span key={f.slug} className="small sm:col-start-2">Feature tutorial: <Link href={`/system-design/${f.slug}`} className="font-semibold">{f.title}</Link></span>)}
                   </li>
                 ))}
               </ul>

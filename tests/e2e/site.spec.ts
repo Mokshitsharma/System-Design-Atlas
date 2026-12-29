@@ -257,3 +257,70 @@ test("Ola tutorial: a scheduled ride is picked up by the scheduler before matchi
   await expect(d.getByTestId("active-edge")).toHaveAttribute("data-edge", "timer->match");
   expect(errors).toEqual([]);
 });
+
+test("Uber driver search tutorial: you are the rider, and the accept race plays in order", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/system-design/uber-find-a-driver");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How Uber finds you a driver");
+  await expect(page.getByTestId("feature-badge")).toContainText("Feature focus");
+  await expect(page.getByTestId("story")).toContainText("Imagine you are the rider");
+  const d = page.getByTestId("workflow-race");
+  await d.scrollIntoViewIfNeeded();
+  await d.getByRole("tab", { name: "Detailed" }).click();
+  await d.getByTestId("next-step").click();
+  await expect(d.getByTestId("active-edge")).toHaveAttribute("data-edge", "offers->drivera");
+  await d.getByTestId("next-step").click();
+  await d.getByTestId("next-step").click();
+  await expect(d.getByTestId("active-edge")).toHaveAttribute("data-edge", "drivera->accept");
+  expect(errors).toEqual([]);
+});
+
+test("Uber demos: ring search stops early, one driver wins the race, batching lowers total wait", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/system-design/uber-find-a-driver#decisions");
+  const hex = page.getByTestId("hex-ring-demo");
+  await hex.scrollIntoViewIfNeeded();
+  await hex.getByTestId("hex-play").click();
+  await expect(hex.getByTestId("hex-status")).toContainText("Stopped at ring 1", { timeout: 8000 });
+  await hex.getByTestId("hex-scenario").selectOption("quiet");
+  await hex.getByTestId("hex-play").click();
+  await expect(hex.getByTestId("hex-status")).toContainText(/Ring limit reached|Stopped at ring/, { timeout: 10000 });
+
+  const race = page.getByTestId("accept-race-demo");
+  await race.scrollIntoViewIfNeeded();
+  await race.getByTestId("race-play").click();
+  await expect(race.getByTestId("race-note")).toContainText("told the ride was taken", { timeout: 9000 });
+
+  const batch = page.getByTestId("batch-match-demo");
+  await batch.scrollIntoViewIfNeeded();
+  await expect(batch.getByTestId("batch-total")).toHaveText("11 min");
+  await batch.getByRole("radio", { name: "Both riders together (batch)" }).click();
+  await expect(batch.getByTestId("batch-total")).toHaveText("7 min");
+  await expect(page.getByTestId("cost-bars")).toContainText("Drivers checked per ride request");
+  expect(errors).toEqual([]);
+});
+
+const TUTORIALS = [
+  ["irctc", "Design a train ticket booking system like IRCTC"],
+  ["netflix", "Design a video streaming service like Netflix"],
+  ["ola", "Design a ride-hailing app like Ola"],
+  ["rapido", "Design a bike-taxi app like Rapido"],
+  ["ticketmaster", "Design a ticket booking system like Ticketmaster"],
+  ["uber", "Design a ride-hailing app like Uber"],
+  ["uber-find-a-driver", "How Uber finds you a driver"],
+];
+for (const [slug, title] of TUTORIALS) {
+  test(`${slug} opens and is linked from the homepage and the catalog @responsive`, async ({ page }) => {
+    const errors = watchErrors(page);
+    const res = await page.goto(`/system-design/${slug}`);
+    expect(res?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    for (const path of ["/", "/system-design"]) {
+      await page.goto(path);
+      await expect(page.locator(`main a[href="/system-design/${slug}"]`).first()).toBeVisible();
+    }
+    expect(errors).toEqual([]);
+  });
+}

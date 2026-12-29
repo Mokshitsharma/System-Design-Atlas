@@ -3,7 +3,7 @@
 ## Done
 
 - White-and-blue learning site: homepage with a learning path, tutorial template, search, custom 404.
-- Six tutorials: Rapido, Ola, Uber, Ticketmaster, IRCTC and Netflix, each with a "you are the user" story and interactive workflows (simple, detailed and failure views with the Send request animation).
+- Seven tutorials: Rapido, Ola, Uber, Ticketmaster, IRCTC, Netflix and "How Uber finds you a driver", each with a "you are the user" story and interactive workflows (simple, detailed and failure views with the Send request animation).
 - Traffic and capacity calculator; waiting-room queue demo.
 - 121 platforms by category, each with a page; patterns, concepts and glossary.
 - Personal notes kept out of the app and the repository, with a validation guard.

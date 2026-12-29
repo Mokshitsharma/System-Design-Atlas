@@ -5,7 +5,7 @@ import { PatternDiagram } from "@/components/PatternDiagram";
 import { platformBySlug } from "@/content/catalog";
 import { concepts } from "@/content/concepts";
 import { patternBySlug, patterns } from "@/content/patterns";
-import { getTutorial, tutorialSlugs } from "@/content/tutorials";
+import { getTutorial, platformOf, tutorialSlugs } from "@/content/tutorials";
 
 export function generateStaticParams() {
   return patterns.map((p) => ({ slug: p.slug }));
@@ -69,7 +69,7 @@ export default async function PatternPage({ params }: PageProps<"/patterns/[slug
           {usedIn.length > 0 && (
             <section>
               <h2 className="font-semibold">Used in</h2>
-              <ul className="mt-1">{usedIn.map((s) => <li key={s}><Link href={`/system-design/${s}`}>{platformBySlug.get(s)!.name} tutorial</Link></li>)}</ul>
+              <ul className="mt-1">{usedIn.map((s) => <li key={s}><Link href={`/system-design/${s}`}>{getTutorial(s)!.feature ? getTutorial(s)!.title : `${platformBySlug.get(platformOf(s))!.name} tutorial`}</Link></li>)}</ul>
             </section>
           )}
           <section>

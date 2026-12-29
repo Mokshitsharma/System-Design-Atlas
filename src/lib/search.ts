@@ -3,7 +3,7 @@ import { categories, categoryBySlug, platforms } from "@/content/catalog";
 import { concepts } from "@/content/concepts";
 import { glossary } from "@/content/glossary";
 import { patterns } from "@/content/patterns";
-import { getTutorial, hasTutorial, tutorialSlugs } from "@/content/tutorials";
+import { getTutorial, hasTutorial, platformOf, tutorialSlugs } from "@/content/tutorials";
 
 /** Only public material: published tutorials, the platform list, and reference pages. No planning data. */
 export function buildSearchIndex(): SearchDoc[] {
@@ -25,7 +25,10 @@ export function buildSearchIndex(): SearchDoc[] {
   for (const g of glossary) docs.push({ kind: "glossary", title: g.term, href: `/glossary#${g.slug}`, detail: g.definition, text: g.definition });
   for (const slug of tutorialSlugs) {
     const t = getTutorial(slug)!;
-    const name = platforms.find((p) => p.slug === slug)!.name;
+    const p = platforms.find((x) => x.slug === platformOf(slug))!;
+    const name = t.feature ? t.title : p.name;
+    // Full tutorials are listed with their platform above; a feature tutorial has its own page.
+    if (t.feature) docs.push({ kind: "tutorial", title: t.title, href: `/system-design/${slug}`, detail: `${p.name}. Feature tutorial.`, text: [p.name, t.summary, ...p.tags].join(" ") });
     const sec = (id: string, title: string, text: string) => docs.push({ kind: "section", title: `${name}: ${title}`, href: `/system-design/${slug}#${id}`, detail: t.title, text });
     sec("capacity", "Capacity estimation", t.capacity.steps.map((s) => s.label).join(" "));
     sec("database", "Database design", t.database.entities.map((e) => `${e.name} ${e.purpose}`).join(" "));

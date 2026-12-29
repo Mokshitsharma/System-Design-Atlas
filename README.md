@@ -10,7 +10,7 @@
 </div>
 
 <!-- headline -->
-- **6** full interactive tutorials, **121** platforms, **25** architecture patterns
+- **7** interactive tutorials, **121** platforms, **25** architecture patterns
 - Every claim labelled Public, Inferred or Assumption
 
 [**Live site**](https://sdatlas.vercel.app) · [**Research notes**](docs/RESEARCH_NOTES.md)
@@ -32,7 +32,7 @@ failure view, and try capacity numbers yourself.
 - Interactive workflow diagrams: watch a request travel through the system
 - Failure views and capacity calculators
 - Every claim labelled Public, Inferred or Assumption
-- 6 tutorials, 121 platforms, 25 architecture patterns · [live site](https://sdatlas.vercel.app/)
+- 7 tutorials, 121 platforms, 25 architecture patterns · [live site](https://sdatlas.vercel.app/)
 
 <!-- body -->
 **Learn system design step by step, with interactive diagrams of real-world apps.**
@@ -48,6 +48,7 @@ The core feature is the **interactive workflow diagram**. Switch between a simpl
 | Design a bike-taxi app like Rapido | Offering a ride to several drivers at once, first-accept-wins, ride PINs |
 | Design a ride-hailing app like Ola | Many ride types in one system, rides booked days ahead, routing on your own maps |
 | Design a ride-hailing app like Uber | Hexagon map cells, live location at scale, surge pricing per area |
+| How Uber finds you a driver | One feature in depth: a ring-by-ring hexagon search, offers to two drivers with one winner, batch matching, and the traffic, memory and cost of a naive and an optimised design |
 | Design a ticket booking system like Ticketmaster | Waiting rooms, seat holds, never selling a seat twice |
 | Design a train ticket booking system like IRCTC | The 10 AM Tatkal rush, quotas, waiting lists, refunds when payment fails |
 | Design a video streaming service like Netflix | Video servers near viewers, adaptive quality, staying up when parts fail |
@@ -59,7 +60,7 @@ Plus 121 platforms across 20 categories, 25 architecture patterns, 15 fundamenta
 - Nine-section tutorials, the same structure every time
 - Interactive diagrams with a Send request animation, failure and recovery paths, and a text version for phones and screen readers
 - Traffic-spike chart and server capacity calculator that update as you type
-- Waiting-room queue demo
+- Interactive demos: a waiting-room queue, a hexagon ring search, a two-driver accept race and batch matching
 - Every factual claim labelled **Public** (with a cited source), **Inferred** or **Assumption**
 - Site-wide search (Ctrl K), responsive layout, keyboard accessible, respects reduced motion
 - No accounts, cookies or tracking
@@ -93,7 +94,7 @@ Design, architecture decisions, content model, testing and deployment notes are 
 
 ## Results
 
-- Six full tutorials (Rapido, Ola, Uber, Ticketmaster, IRCTC, Netflix) plus 121 platforms, 25 patterns,
+- Seven tutorials (Rapido, Ola, Uber, Ticketmaster, IRCTC, Netflix, and one on how Uber finds you a driver) plus 121 platforms, 25 patterns,
   15 fundamentals and a glossary.
 - Content is validated with Zod at build time and tested with Vitest and Playwright.
 

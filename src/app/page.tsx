@@ -2,7 +2,7 @@ import Link from "next/link";
 import { categories, categoryBySlug, platformBySlug, platforms } from "@/content/catalog";
 import { concepts } from "@/content/concepts";
 import { patternBySlug, patterns } from "@/content/patterns";
-import { getTutorial, readingMinutes, tutorialSlugs } from "@/content/tutorials";
+import { getTutorial, platformOf, readingMinutes, tutorialSlugs } from "@/content/tutorials";
 
 const LEVEL: Record<number, string> = { 1: "Beginner", 2: "Beginner", 3: "Beginner friendly", 4: "Intermediate", 5: "Advanced" };
 
@@ -12,7 +12,7 @@ export default function Home() {
   const tutorials = tutorialSlugs
     .map((slug) => {
       const t = getTutorial(slug)!;
-      const p = platformBySlug.get(slug)!;
+      const p = platformBySlug.get(platformOf(slug))!;
       return {
         slug,
         title: t.title,
@@ -28,7 +28,7 @@ export default function Home() {
     .sort((a, b) => a.difficulty - b.difficulty || a.title.localeCompare(b.title));
   const firstTutorial = tutorials[0];
   const basics = [...concepts].sort((a, b) => a.order - b.order);
-  const tutorialCount = (cat: string) => tutorialSlugs.filter((s) => platformBySlug.get(s)!.category === cat).length;
+  const tutorialCount = (cat: string) => tutorialSlugs.filter((s) => platformBySlug.get(platformOf(s))!.category === cat).length;
 
   const PATH = [
     { title: "Learn the basics", body: "How requests travel, what databases and caches do, and why systems slow down. Short pages in reading order.", href: `/concepts/${basics[0].slug}`, cta: `Start with ${basics[0].name}` },

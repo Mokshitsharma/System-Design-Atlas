@@ -9,3 +9,6 @@ const Loading = ({ h }: { h: number }) => (
 
 export const TrafficCapacity = dynamic(() => import("./TrafficCapacity"), { ssr: false, loading: () => <Loading h={620} /> });
 export const QueueDemo = dynamic(() => import("./QueueDemo"), { ssr: false, loading: () => <Loading h={420} /> });
+export const HexRingDemo = dynamic(() => import("./HexRingDemo"), { ssr: false, loading: () => <Loading h={520} /> });
+export const AcceptRaceDemo = dynamic(() => import("./AcceptRaceDemo"), { ssr: false, loading: () => <Loading h={380} /> });
+export const BatchMatchDemo = dynamic(() => import("./BatchMatchDemo"), { ssr: false, loading: () => <Loading h={340} /> });

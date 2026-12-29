@@ -52,6 +52,18 @@ Public, cited (checked 22 Oct 2026):
 
 Assumptions, not public: drivers online, the location update interval (4 seconds is a common illustrative figure, not an Uber number), peak multiplier and requests per trip. Proposed, not public: every service, store and workflow in the tutorial.
 
+## Uber tutorial (finding and dispatching a driver): what is public and what is not
+
+Public, cited (checked 13 Nov 2026):
+
+- More than 200 million monthly users and more than 40 million trips every day; 202 million MAPCs. Source: Uber's Q4 and full-year 2025 results (released February 2026).
+- 4.1 billion trips in Q3 2026, up 16 percent year on year. Source: Uber's Q3 2026 results (SEC Form 8-K, 4 Nov 2026).
+- H3 built for optimising pricing and dispatch; surge from supply and demand within hexagons; one neighbour distance for hexagons; 16 resolutions, each one-seventh the area of the coarser one; kRing returns cells within grid distance k. Source: Uber Engineering, 27 Jun 2018. Historical.
+- Resolution 9 average cell area about 0.105 km² and edge about 0.174 km. Source: H3 cell statistics tables. gridDisk returns all cells within distance k. Source: H3 grid traversal docs.
+- Shortly after a request Uber evaluates nearby riders and drivers together in a batch and pairs them to lower average waits; the closest driver is not always the quickest. Source: Uber Marketplace matching page. In the marketplace simulator, matching uses ETA and distance constraints and a bipartite matching algorithm to minimise average ETA. Source: Uber Engineering, simulated marketplace post.
+
+Not public, so labelled Inferred or Assumption: the ring limit (5 rings), the shortlist size (5), offering to two drivers at once, the conditional-update accept rule, the per-city in-memory index, every capacity and cost number, and every component and workflow.
+
 ## Netflix tutorial: what is public and what is not
 
 Public, cited (checked 22 Oct 2026):

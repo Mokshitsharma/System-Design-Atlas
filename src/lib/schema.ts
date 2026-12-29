@@ -141,6 +141,8 @@ export type Para = z.infer<typeof Para>;
 
 export const Tutorial = z.object({
   slug,
+  /** The platform a feature tutorial belongs to. Left out when the tutorial has the platform's own slug. */
+  platform: slug.optional(),
   title: z.string().min(10),
   summary: z.string().min(40),
   lastVerifiedAt: isoDate,
@@ -170,6 +172,24 @@ export const Tutorial = z.object({
       utilization: z.number().min(0.1).max(0.95),
     }),
   }),
+  /** Feature deep dive: the one user action this tutorial follows end to end. */
+  feature: z.object({ name: z.string().min(5), question: z.string().min(20) }).optional(),
+  /** Traffic, memory and cost: a naive design against the optimised one, item by item. */
+  costs: z
+    .object({
+      intro: z.string().min(20),
+      items: z
+        .array(z.object({
+          label: z.string().min(3),
+          unit: z.string(),
+          naive: z.number().nonnegative(),
+          optimised: z.number().nonnegative(),
+          how: z.string().min(10),
+        }))
+        .min(2).max(8),
+      takeaway: z.string().min(20),
+    })
+    .optional(),
   architecture: z.object({ intro: z.string().min(20), workflow: Workflow }),
   workflows: z.array(Workflow).min(1).max(4),
   database: z.object({
@@ -193,7 +213,7 @@ export const Tutorial = z.object({
       how: z.string().min(20),
       where: z.string().min(10),
       tradeoff: z.string().min(20),
-      demo: z.enum(["queue"]).optional(),
+      demo: z.enum(["queue", "hex-ring", "accept-race", "batch-match"]).optional(),
       /** Words the queue demo uses for the people waiting and the place they wait to enter. */
       demoPeople: z.string().default("fans"),
       demoPlace: z.string().default("shop"),

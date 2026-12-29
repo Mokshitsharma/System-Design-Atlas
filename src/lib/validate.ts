@@ -106,7 +106,8 @@ export function validateContent(input = {
 
   // Tutorials
   for (const [slug, raw] of Object.entries(input.tutorials)) {
-    if (!input.platforms.some((p) => p.slug === slug)) { err(`tutorials.${slug}`, "no matching platform in the catalog"); continue; }
+    const platform = (raw as { platform?: string }).platform ?? slug;
+    if (!input.platforms.some((p) => p.slug === platform)) { err(`tutorials.${slug}`, "no matching platform in the catalog"); continue; }
     const parsed = Tutorial.safeParse(raw);
     if (!parsed.success) { zodIssues(`tutorials.${slug}`, parsed.error); continue; }
     const t = parsed.data;

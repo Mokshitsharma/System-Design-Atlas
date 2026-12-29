@@ -5,12 +5,13 @@ import { ola } from "./ola";
 import { rapido } from "./rapido";
 import { ticketmaster } from "./ticketmaster";
 import { uber } from "./uber";
+import { uberFindADriver } from "./uber-find-a-driver";
 
 /**
  * Published tutorials only. A tutorial appears on the site when it is registered here;
  * work in progress stays out of this list (and out of the public build) until it is ready.
  */
-export const tutorialInputs = { irctc, netflix, ola, rapido, ticketmaster, uber } as const;
+export const tutorialInputs = { irctc, netflix, ola, rapido, ticketmaster, uber, "uber-find-a-driver": uberFindADriver } as const;
 
 const cache = new Map<string, Tutorial>();
 
@@ -21,6 +22,8 @@ export function getTutorial(slug: string): Tutorial | undefined {
 }
 
 export const tutorialSlugs = Object.keys(tutorialInputs);
+/** The catalog platform of a tutorial: a feature tutorial names it, a full tutorial has the same slug. */
+export const platformOf = (slug: string) => getTutorial(slug)?.platform ?? slug;
 export const hasTutorial = (slug: string) => slug in tutorialInputs;
 
 /** Estimated from word count at 220 words per minute, rounded to 5 minutes. */
