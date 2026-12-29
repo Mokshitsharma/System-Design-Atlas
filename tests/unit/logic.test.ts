@@ -110,6 +110,10 @@ describe("content validation", () => {
     wf.nodes[1] = { ...wf.nodes[1], col: 0, row: 0 };
     expect(validateWorkflow("x", wf).some((i) => i.message.includes("share grid cell"))).toBe(true);
   });
+  it("catches a feature tutorial whose platform is not in the catalog", () => {
+    const feature = { ...structuredClone(tutorialInputs["uber-find-a-driver"]), platform: "nope" };
+    expect(validateContent({ ...base(), tutorials: { "uber-find-a-driver": feature } }).some((i) => i.message.includes("no matching platform"))).toBe(true);
+  });
   it("requires a source on public failure claims", () => {
     const tm = structuredClone(tutorialInputs.ticketmaster);
     tm.failures[2] = { ...tm.failures[2], sources: [] };
@@ -120,8 +124,13 @@ describe("content validation", () => {
 describe("public search index", () => {
   const docs = buildSearchIndex();
   it("contains every platform and the published tutorial", () => {
-    expect(docs.filter((d) => d.kind === "platform" || d.kind === "tutorial")).toHaveLength(121);
+    expect(docs.filter((d) => d.kind === "platform" || d.kind === "tutorial")).toHaveLength(122); // 121 platforms and one feature tutorial
     expect(docs.some((d) => d.kind === "tutorial" && d.href === "/system-design/ticketmaster")).toBe(true);
+  });
+  it("lists a feature tutorial beside its platform's own tutorial", () => {
+    const links = docs.filter((d) => d.kind === "tutorial").map((d) => d.href);
+    expect(links).toHaveLength(7);
+    expect(links).toEqual(expect.arrayContaining(["/system-design/uber", "/system-design/uber-find-a-driver"]));
   });
   it("contains no private planning information", () => {
     const text = JSON.stringify(docs);

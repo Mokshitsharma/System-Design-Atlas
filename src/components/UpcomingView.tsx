@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { platforms } from "@/content/catalog";
-import { getTutorial, tutorialSlugs } from "@/content/tutorials";
+import { getTutorial, platformOf, tutorialSlugs } from "@/content/tutorials";
 import type { Category, Platform } from "@/lib/schema";
 
 const SECTIONS = [
@@ -18,7 +18,7 @@ const SECTIONS = [
 /** Page for a platform whose tutorial is not written yet. States only what the tutorial is about. */
 export function UpcomingView({ platform, category }: { platform: Platform; category: Category }) {
   const others = platforms.filter((p) => p.category === category.slug && p.slug !== platform.slug);
-  const ready = tutorialSlugs.map((s) => ({ slug: s, title: getTutorial(s)!.title, sameCategory: platforms.find((p) => p.slug === s)!.category === category.slug }))
+  const ready = tutorialSlugs.map((s) => ({ slug: s, title: getTutorial(s)!.title, sameCategory: platforms.find((p) => p.slug === platformOf(s))!.category === category.slug }))
     .sort((a, b) => Number(b.sameCategory) - Number(a.sameCategory));
 
   return (

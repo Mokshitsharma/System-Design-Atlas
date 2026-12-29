@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { TutorialView } from "@/components/TutorialView";
 import { UpcomingView } from "@/components/UpcomingView";
 import { categoryBySlug, platformBySlug, platforms } from "@/content/catalog";
-import { getTutorial, readingMinutes } from "@/content/tutorials";
+import { getTutorial, platformOf, readingMinutes, tutorialSlugs } from "@/content/tutorials";
 
 /** Every platform has a page: the tutorial if it exists, otherwise a short "not written yet" page. */
 export function generateStaticParams() {
-  return platforms.map((p) => ({ slug: p.slug }));
+  return [...new Set([...platforms.map((p) => p.slug), ...tutorialSlugs])].map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/system-design/[slug]">): Promise<Metadata> {
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/system-design/[sl
 
 export default async function PlatformPage({ params }: PageProps<"/system-design/[slug]">) {
   const { slug } = await params;
-  const platform = platformBySlug.get(slug);
+  const platform = platformBySlug.get(platformOf(slug));
   if (!platform) notFound();
   const category = categoryBySlug.get(platform.category)!;
   const t = getTutorial(slug);

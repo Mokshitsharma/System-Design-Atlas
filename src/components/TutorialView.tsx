@@ -2,17 +2,19 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { patternBySlug } from "@/content/patterns";
 import type { Category, Platform, Tutorial, Workflow } from "@/lib/schema";
-import { QueueDemo, TrafficCapacity } from "./charts/lazy";
+import { CostBars } from "./charts/CostBars";
+import { AcceptRaceDemo, BatchMatchDemo, HexRingDemo, QueueDemo, TrafficCapacity } from "./charts/lazy";
 import { ClaimText, EvidenceTag, fmt } from "./ui";
 import { WorkflowDiagram } from "./WorkflowDiagram";
 
 const longDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
-const SECTIONS = [
+const ALL_SECTIONS = [
   ["introduction", "Introduction"],
   ["requirements", "Requirements"],
   ["capacity", "Capacity estimation"],
+  ["costs", "Traffic, memory and cost"],
   ["architecture", "High-level architecture"],
   ["workflows", "Step-by-step workflows"],
   ["database", "Database design"],
@@ -20,6 +22,7 @@ const SECTIONS = [
   ["failures", "Failure scenarios"],
   ["recap", "Trade-offs and interview recap"],
 ] as const;
+type SectionId = (typeof ALL_SECTIONS)[number][0];
 
 function Section({ n, id, title, children }: { n: number; id: string; title: string; children: ReactNode }) {
   return (
@@ -45,6 +48,8 @@ function WrittenSteps({ wf }: { wf: Workflow }) {
 export function TutorialView({ t, platform, category, minutes }: { t: Tutorial; platform: Platform; category: Category; minutes: number }) {
   const index = new Map(t.sources.map((s, i) => [s.id, i + 1]));
   const arch = t.architecture.workflow;
+  const SECTIONS = ALL_SECTIONS.filter(([id]) => id !== "costs" || t.costs);
+  const num = (id: SectionId) => SECTIONS.findIndex(([x]) => x === id) + 1;
   const archOrder: string[] = [];
   for (const s of arch.detailed) if (!archOrder.includes(s.node)) archOrder.push(s.node);
 
@@ -76,13 +81,15 @@ export function TutorialView({ t, platform, category, minutes }: { t: Tutorial; 
 
         <article className="min-w-0 max-w-[780px]">
           <header className="mb-8">
+            {t.feature && <p className="mb-2 small font-semibold text-blue-dark" data-testid="feature-badge">Feature focus: {t.feature.name}</p>}
             <h1 className="h1">{t.title}</h1>
             <p className="mt-3 text-[1.125rem] text-ink-3 prose">{t.summary}</p>
+            {t.feature && <p className="mt-3 note prose"><span className="font-semibold">The question: </span>{t.feature.question}</p>}
             <p className="mt-3 small muted">{platform.name}, {category.name}. About {minutes} minutes to read. Sources checked {longDate(t.lastVerifiedAt)}.</p>
           </header>
 
           <div className="grid grid-cols-[minmax(0,1fr)] gap-10">
-            <Section n={1} id="introduction" title="Introduction">
+            <Section n={num("introduction")} id="introduction" title="Introduction">
               <div className="prose">
                 {t.intro.paragraphs.map((p, i) => <p key={i}>{typeof p === "string" ? p : <ClaimText claim={p} index={index} />}</p>)}
               </div>
@@ -108,7 +115,7 @@ export function TutorialView({ t, platform, category, minutes }: { t: Tutorial; 
               </p>
             </Section>
 
-            <Section n={2} id="requirements" title="Requirements">
+            <Section n={num("requirements")} id="requirements" title="Requirements">
               <div>
                 <h3 className="h3">Functional requirements</h3>
                 <p className="mt-1 small muted">What the system must do.</p>
@@ -135,7 +142,7 @@ export function TutorialView({ t, platform, category, minutes }: { t: Tutorial; 
               )}
             </Section>
 
-            <Section n={3} id="capacity" title="Capacity estimation">
+            <Section n={num("capacity")} id="capacity" title="Capacity estimation">
               <p className="prose">{t.capacity.intro}</p>
               <div>
                 <h3 className="h3">Starting numbers</h3>
@@ -173,7 +180,15 @@ export function TutorialView({ t, platform, category, minutes }: { t: Tutorial; 
               </div>
             </Section>
 
-            <Section n={4} id="architecture" title="High-level architecture">
+            {t.costs && (
+              <Section n={num("costs")} id="costs" title="Traffic, memory and cost">
+                <p className="prose">{t.costs.intro}</p>
+                <CostBars items={t.costs.items} />
+                <p className="prose"><span className="font-semibold">The takeaway: </span>{t.costs.takeaway}</p>
+              </Section>
+            )}
+
+            <Section n={num("architecture")} id="architecture" title="High-level architecture">
               <p className="prose">{t.architecture.intro}</p>
               <WorkflowDiagram workflow={arch} />
               <div>
@@ -187,11 +202,11 @@ export function TutorialView({ t, platform, category, minutes }: { t: Tutorial; 
               </div>
             </Section>
 
-            <Section n={5} id="workflows" title="Step-by-step workflows">
+            <Section n={num("workflows")} id="workflows" title="Step-by-step workflows">
               <p className="prose">Now we zoom in on the most important journeys. Each diagram starts in the simple view. Switch to the detailed view to see every component, or to the failure view to see what happens when something breaks.</p>
               {t.workflows.map((wf, i) => (
                 <div key={wf.id} id={`workflow-${wf.id}`} className="scroll-mt-20 grid grid-cols-[minmax(0,1fr)] gap-3">
-                  <h3 className="h3">5.{i + 1} {wf.title}</h3>
+                  <h3 className="h3">{num("workflows")}.{i + 1} {wf.title}</h3>
                   <p className="prose">{wf.summary}</p>
                   <WorkflowDiagram workflow={wf} />
                   <WrittenSteps wf={wf} />
@@ -199,7 +214,7 @@ export function TutorialView({ t, platform, category, minutes }: { t: Tutorial; 
               ))}
             </Section>
 
-            <Section n={6} id="database" title="Database design">
+            <Section n={num("database")} id="database" title="Database design">
               <p className="prose">{t.database.intro}</p>
               <div className="grid gap-4 md:grid-cols-2">
                 {t.database.entities.map((e) => (
@@ -218,10 +233,10 @@ export function TutorialView({ t, platform, category, minutes }: { t: Tutorial; 
               </div>
             </Section>
 
-            <Section n={7} id="decisions" title="Important technical decisions">
+            <Section n={num("decisions")} id="decisions" title="Important technical decisions">
               {t.decisions.map((d, i) => (
                 <div key={d.id} id={`decision-${d.id}`} className="scroll-mt-20 grid grid-cols-[minmax(0,1fr)] gap-2">
-                  <h3 className="h3">7.{i + 1} {d.title}</h3>
+                  <h3 className="h3">{num("decisions")}.{i + 1} {d.title}</h3>
                   <dl className="prose grid gap-2">
                     <div><dt className="font-semibold">The problem</dt><dd>{d.problem}</dd></div>
                     <div><dt className="font-semibold">The solution</dt><dd>{d.solution}</dd></div>
@@ -230,15 +245,18 @@ export function TutorialView({ t, platform, category, minutes }: { t: Tutorial; 
                     <div><dt className="font-semibold">The trade-off</dt><dd>{d.tradeoff}</dd></div>
                   </dl>
                   {d.demo === "queue" && <div className="mt-2"><QueueDemo people={d.demoPeople} place={d.demoPlace} /></div>}
+                  {d.demo === "hex-ring" && <div className="mt-2"><HexRingDemo /></div>}
+                  {d.demo === "accept-race" && <div className="mt-2"><AcceptRaceDemo /></div>}
+                  {d.demo === "batch-match" && <div className="mt-2"><BatchMatchDemo /></div>}
                 </div>
               ))}
             </Section>
 
-            <Section n={8} id="failures" title="Failure scenarios">
+            <Section n={num("failures")} id="failures" title="Failure scenarios">
               <p className="prose">Every real system fails sometimes. Good design decides in advance what happens when it does.</p>
               {t.failures.map((f, i) => (
                 <div key={f.title} className="box p-4">
-                  <h3 className="h3">8.{i + 1} {f.title} {f.evidence !== "inferred" && <EvidenceTag kind={f.evidence} />}
+                  <h3 className="h3">{num("failures")}.{i + 1} {f.title} {f.evidence !== "inferred" && <EvidenceTag kind={f.evidence} />}
                     {f.sources.map((id) => <a key={id} href={`#source-${id}`} className="ml-1 text-[0.8125rem] font-semibold no-underline">[{index.get(id)}]</a>)}
                   </h3>
                   <dl className="mt-2 grid gap-x-6 gap-y-2 small sm:grid-cols-2">
@@ -252,7 +270,7 @@ export function TutorialView({ t, platform, category, minutes }: { t: Tutorial; 
               ))}
             </Section>
 
-            <Section n={9} id="recap" title="Trade-offs and interview recap">
+            <Section n={num("recap")} id="recap" title="Trade-offs and interview recap">
               <div className="table-wrap">
                 <table className="table">
                   <thead><tr><th>Decision</th><th>Why</th><th>What it costs</th></tr></thead>

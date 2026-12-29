@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CatalogList } from "@/components/CatalogList";
 import { categories, platforms } from "@/content/catalog";
-import { getTutorial, hasTutorial } from "@/content/tutorials";
+import { getTutorial, hasTutorial, platformOf, tutorialSlugs } from "@/content/tutorials";
 
 export const metadata: Metadata = {
   title: "System design tutorials",
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default function SystemDesignPage() {
-  const rows = platforms.map((p) => ({ ...p, tutorialTitle: hasTutorial(p.slug) ? getTutorial(p.slug)!.title : undefined }));
+  const rows = platforms.map((p) => ({ ...p, tutorialTitle: hasTutorial(p.slug) ? getTutorial(p.slug)!.title : undefined, features: tutorialSlugs.filter((s) => s !== p.slug && platformOf(s) === p.slug).map((s) => ({ slug: s, title: getTutorial(s)!.title })) }));
   return (
     <div className="wrap py-10">
       <h1 className="h1">System design tutorials</h1>
